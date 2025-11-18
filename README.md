@@ -33,7 +33,7 @@ Dieses Projekt stellt die militärische Hierarchie des britischen Militärs mith
 5. **Server starten**:
 
     ```bash
-    node app.js
+    node server.js
 
     Der Server läuft jetzt unter http://localhost:3000.
 
@@ -57,5 +57,6 @@ Frontend: OrgChart.js für die Visualisierung der Hierarchie
 Datenbank: PostgreSQL
 
 ## Fehlerbehebung
+
 
 Wenn die Seite nicht geladen wird, stelle sicher, dass der Node.js-Server läuft und PostgreSQL korrekt eingerichtet ist.
