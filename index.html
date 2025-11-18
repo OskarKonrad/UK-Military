@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Militärische Hierarchie</title>
+    <script src="https://balkan.app/js/OrgChart.js"></script>
+    <link rel="stylesheet" href="style.css">  <!-- Optional, wenn du CSS anpassen möchtest -->
+</head>
+<body>
+    <h1>Hierarchie des britischen Militärs</h1>
+    <div id="tree"></div>  <!-- Hier wird das OrgChart angezeigt -->
+
+    <script>
+        // Funktion, um die Daten von der API zu holen
+        async function fetchData() {
+            try {
+                console.log("Lade Hierarchiedaten von der API...");
+                const response = await fetch('http://localhost:3000/hierarchy');  // API-Endpunkt für die Hierarchie-Daten
+                if (!response.ok) {
+                    throw new Error(`Fehler beim Abrufen der Daten: ${response.statusText}`);
+                }
+                const data = await response.json();
+                console.log("Daten erfolgreich geladen:", data);
+                
+                const chartData = transformToChartData(data);  // Daten ins OrgChart-kompatible Format umwandeln
+                renderChart(chartData);  // Das Diagramm rendern
+            } catch (error) {
+                console.error('Fehler beim Laden der Hierarchiedaten:', error);
+            }
+        }
+
+        // Funktion, um die API-Daten ins OrgChart-kompatible Format zu transformieren
+        function transformToChartData(data) {
+            console.log("Transformiere Daten in OrgChart-kompatibles Format...");
+            if (!Array.isArray(data)) {
+                console.error("Daten sind nicht im erwarteten Format:", data);
+                return [];
+            }
+
+            return data.map(item => {
+                return {
+                    id: item.id,     // ID des Rangs
+                    pid: item.parent_id,  // ID des übergeordneten Rangs
+                    name: item.name   // Name des Rangs
+                };
+            });
+        }
+
+        // Funktion, um das OrgChart zu rendern
+        function renderChart(data) {
+            if (!data || data.length === 0) {
+                console.warn("Keine gültigen Daten zum Rendern des Charts.");
+                return;
+            }
+
+            console.log("Rendern des OrgCharts mit den Daten:", data);
+            const options = getOptions();
+            const chart = new OrgChart(document.getElementById("tree"), {
+                template: "ana",   // Wähle ein Layout für das Diagramm
+                layout: OrgChart.tree,  // Baumdarstellung
+                mouseScrool: OrgChart.action.zoom,
+                align: OrgChart.ORIENTATION,  // Ausrichtung des Diagramms
+                scaleInitial: options.scaleInitial,
+                enableSearch: options.enableSearch,
+                controls: {},
+                nodeBinding: {
+                    field_0: "name",  // Das Feld für den Namen des Ranges
+                }
+            });
+
+            chart.load(data);  // Lade die Daten in das Diagramm
+        }
+
+        // Optionen aus der URL holen (z.B. für Zoom und Layout)
+        function getOptions() {
+            const searchParams = new URLSearchParams(window.location.search);
+            let fit = searchParams.get('fit');
+            let enableSearch = true;
+            let scaleInitial = 1;
+            if (fit == 'yes') {
+                enableSearch = false;
+                scaleInitial = OrgChart.match.boundary;
+            }
+            console.log(`Optionen: enableSearch = ${enableSearch}, scaleInitial = ${scaleInitial}`);
+            return { enableSearch, scaleInitial };
+        }
+
+        // API-Daten laden und das Diagramm rendern
+        fetchData();
+    </script>
+</body>
+</html>
